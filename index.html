@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PATHOS: Evaluating Emotional Narration in LLM-Generated Long-Form News</title>
+<meta name="description" content="PATHOS evaluates emotional narrative in long-form LLM-generated news: 1,080 articles from six LLMs compared with 90 human-written references on emotion dynamics and reader emotional distance.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="PATHOS: Evaluating Emotional Narration in LLM-Generated Long-Form News">
+<meta property="og:description" content="A controlled, event-matched news corpus and a two-track evaluation of emotion dynamics and reader emotional distance in LLM-generated news.">
+<meta property="og:url" content="https://pathos-benchmark.github.io/">
+<meta property="og:image" content="https://pathos-benchmark.github.io/assets/overview.png">
+<meta name="citation_title" content="PATHOS: Evaluating Emotional Narration in LLM-Generated Long-Form News">
+<meta name="citation_author" content="Wei, Yushan">
+<meta name="citation_author" content="Chen, Yimeng">
+<meta name="citation_author" content="Huang, Jen-tse">
+<meta name="citation_author" content="Schmidhuber, Jürgen">
+<meta name="citation_arxiv_id" content="2612.10880">
+<style>
+  :root { --ink: #1b1f24; --muted: #57606a; --line: #d8dee4; --accent: #1f4e8c; --soft: #f6f8fa; }
+  * { box-sizing: border-box; }
+  html { font-size: 17px; }
+  body { margin: 0; color: var(--ink); background: #fff; line-height: 1.6;
+         font-family: Georgia, "Times New Roman", "Noto Serif", serif; }
+  main, header, footer { max-width: 920px; margin: 0 auto; padding: 0 24px; }
+  header { text-align: center; padding-top: 56px; }
+  h1 { font-size: 2rem; line-height: 1.25; margin: 0 0 22px; font-weight: 700; }
+  h2 { font-size: 1.3rem; margin: 52px 0 14px; padding-bottom: 6px; border-bottom: 1px solid var(--line); }
+  h3 { font-size: 1.02rem; margin: 22px 0 4px; }
+  p { margin: 0 0 14px; }
+  a { color: var(--accent); }
+  sup { font-size: 0.68em; }
+  .authors { font-size: 1.08rem; margin-bottom: 6px; }
+  .authors span { white-space: nowrap; margin: 0 8px; }
+  .affil, .corr { color: var(--muted); font-size: 0.93rem; margin-bottom: 4px; }
+  .affil span { white-space: nowrap; margin: 0 8px; }
+  .links { margin: 24px 0 8px; display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; }
+  .links a { font-family: -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; font-size: 0.92rem; font-weight: 600;
+             text-decoration: none; color: #fff; background: var(--ink); padding: 9px 20px; border-radius: 6px; }
+  .links a:hover, .links a:focus { background: var(--accent); }
+  figure { margin: 26px 0 8px; }
+  figure img { display: block; width: 100%; height: auto; border: 1px solid var(--line); border-radius: 4px; background: #fff; }
+  figcaption { color: var(--muted); font-size: 0.9rem; margin-top: 8px; }
+  ul { margin: 0 0 14px; padding-left: 22px; }
+  li { margin-bottom: 6px; }
+  .note { background: var(--soft); border-left: 3px solid var(--accent); padding: 12px 16px; margin: 16px 0; font-size: 0.95rem; }
+  pre { background: var(--soft); border: 1px solid var(--line); border-radius: 4px; padding: 14px 16px; overflow-x: auto;
+        font-family: "SFMono-Regular", Menlo, Consolas, monospace; font-size: 0.82rem; line-height: 1.5; }
+  footer { color: var(--muted); font-size: 0.88rem; border-top: 1px solid var(--line); margin-top: 56px; padding-top: 18px; padding-bottom: 40px; }
+  @media (max-width: 600px) { html { font-size: 16px; } h1 { font-size: 1.55rem; } header { padding-top: 36px; } }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>PATHOS: Evaluating Emotional Narration in LLM-Generated Long-Form News</h1>
+  <div class="authors">
+    <span>Yushan Wei<sup>1</sup></span>
+    <span>Yimeng Chen<sup>2,*</sup></span>
+    <span>Jen-tse Huang<sup>3</sup></span>
+    <span>Jürgen Schmidhuber<sup>2</sup></span>
+  </div>
+  <div class="affil">
+    <span><sup>1</sup>Shanghai International Studies University</span>
+    <span><sup>2</sup>Center of Excellence for Generative AI, KAUST</span>
+    <span><sup>3</sup>Johns Hopkins University</span>
+  </div>
+  <div class="corr"><sup>*</sup>Correspondence: <a href="mailto:yimeng.chen@kaust.edu.sa">yimeng.chen@kaust.edu.sa</a></div>
+  <nav class="links" aria-label="Resources">
+    <a href="https://arxiv.org/abs/2612.10880">Paper (arXiv)</a>
+    <a href="https://github.com/pathos-benchmark/pathos">Code and Data</a>
+    <a href="https://huggingface.co/papers/2612.10880">Hugging Face</a>
+  </nav>
+</header>
+
+<main>
+  <figure>
+    <img src="assets/overview.png" alt="Overview of PATHOS: a human reference corpus with fact extraction, generation by six LLMs under two information conditions, and two-track scoring with three comparisons." width="1938" height="1053">
+    <figcaption>PATHOS overview: (a) a human reference corpus with Event Skeleton and SIP extraction; (b) generation by six LLMs under Skeleton-Only and Skeleton-Plus-SIP; (c) two-track scoring and the three comparisons.</figcaption>
+  </figure>
+
+  <h2>Abstract</h2>
+  <p>As large language models (LLMs) become embedded across news production and distribution, including writing, editing, agentic journalism, and recommendation systems, they increasingly shape the emotional framing through which news influences public perception and interpretation. We introduce PATHOS, which evaluates emotional narrative in long-form LLM-generated news by combining a controlled, event-matched news corpus and generation protocol, a two-track affective evaluation framework, and segment- and article-level narrative measures. We evaluate six frontier LLMs across nine news topics and two information conditions, comparing 1,080 generated articles with 90 human-written references. Results show that LLM-generated news positions its reader at a greater emotional distance from the reported event than human reporting, with GPT-5.4 the most distant and Qwen3-Max the closest. LLMs also shift arousal peaks earlier in the article and draw on fewer dominant-emotion categories, but these differences in emotion dynamics are model-specific, with GPT-5.4 showing the strongest categorical narrowing. A factual-enrichment ablation reduces reader emotional distance but leaves the structure of emotion dynamics largely unchanged. These findings argue for treating emotional narrative as a first-class dimension in the evaluation and design of LLM-mediated news systems, particularly in how such systems position readers toward reported events.</p>
+
+  <h2>The Benchmark</h2>
+  <h3>Corpus</h3>
+  <p>The corpus pairs 90 human-written reference articles from the Associated Press, BBC News, The Guardian and Reuters, ten in each of nine news topics, with 1,080 articles that six LLMs wrote from facts extracted from those references: GPT-5.4, Gemini 3.1 Pro, DeepSeek-V3.2, Claude Sonnet 4.6, Claude Opus 4.7 and Qwen3-Max. Each model writes under two conditions. Skeleton-Only supplies the core facts of the event, and Skeleton-Plus-SIP adds the reporting material available to the journalist. The event and its facts are therefore held constant while the writer varies.</p>
+  <h3>Two evaluation tracks</h3>
+  <p>The Emotion Dynamics track follows valence, arousal and dominance and seven Ekman-derived categories across eight segments of each article, and summarizes an article by how its emotion varies, where it peaks and how many categories it draws on. The Reader Emotional Distance track scores the position that the writing constructs for its reader on four dimensions: social/narrative positioning, concreteness–abstraction, temporal immediacy and interpretive framing. Both tracks are scored by three LLM raters from three model families.</p>
+  <h3>Human validation</h3>
+  <p>Four blinded forced-choice studies with seven annotators (112 tasks, 448 judgments) check the machine scores against human readers. The majority of readers agreed with the scores in 84%, 73%, 94% and 86% of the cases in the four studies.</p>
+
+  <h2>Main Findings</h2>
+  <figure>
+    <img src="assets/results.png" alt="Source means for dominant-emotion entropy and reader emotional distance for the human corpus and six LLMs." width="1386" height="528">
+    <figcaption>Source means over 90 Skeleton-Only articles with 95% bootstrap intervals (dashed line: human mean): (a) dominant-emotion entropy; (b) reader emotional distance, the mean of the four dimensions.</figcaption>
+  </figure>
+  <h3>Emotion dynamics are model-specific</h3>
+  <p>Every LLM draws on fewer dominant-emotion categories than human reporting and places its arousal peak earlier, and five of the six vary less in valence and arousal within an article. The size of these effects depends on the model: category narrowing is strong for GPT-5.4 and Claude Opus 4.7, weaker for Claude Sonnet 4.6, and small for DeepSeek-V3.2 and Qwen3-Max.</p>
+  <h3>Reader distance is uniform</h3>
+  <p>Every LLM holds readers farther from the reported event than human reporting on all four dimensions, with interpretive framing the largest gap under every model.</p>
+  <h3>The two layers respond differently to information</h3>
+  <p>Adding the reporting material moves reader distance toward human values on all four dimensions but changes no emotion-dynamics metric significantly.</p>
+  <figure>
+    <img src="assets/arcs.png" alt="Consensus arousal by segment for the human corpus and each LLM: all topics, Disasters and Accidents, and one example article." width="1386" height="506">
+    <figcaption>Consensus arousal by segment, averaged over articles, for the human corpus (thick black) and each LLM under Skeleton-Only: (a) all topics; (b) Disasters and Accidents; (c) one reference article against Claude Sonnet 4.6 under Skeleton-Plus-SIP (dark blue) and Skeleton-Only (light blue).</figcaption>
+  </figure>
+
+  <h2>Released Materials</h2>
+  <p>The <a href="https://github.com/pathos-benchmark/pathos">repository</a> contains everything needed to recompute the numbers in the paper:</p>
+  <ul>
+    <li>the 1,080 generated articles, with the Event Skeletons and Shared Information Packages they were written from;</li>
+    <li>every prompt used for extraction, generation and scoring;</li>
+    <li>the per-rater and consensus scores of both tracks, with their agreement statistics;</li>
+    <li>the analysis results and the scripts that produce the tables of the paper;</li>
+    <li>the collection, extraction, generation and scoring scripts;</li>
+    <li>the de-identified responses of the human validation studies.</li>
+  </ul>
+  <p>The texts of the 90 human reference articles remain the copyright of their publishers and are not redistributed. The release provides a manifest with each article's outlet, URL and publication date, together with the boundaries and hashes of every scored segment.</p>
+  <div class="note">Many generated articles, especially under Skeleton-Only, attribute quoted wording to real, named people. Unless a quotation also appears in the reference article, it was written by the model and must not be treated or circulated as a statement by that person. The generated articles are research outputs and must not be presented as authentic news.</div>
+
+  <h2>Citation</h2>
+<pre>@article{wei2026pathos,
+  title   = {PATHOS: Evaluating Emotional Narration in LLM-Generated Long-Form News},
+  author  = {Wei, Yushan and Chen, Yimeng and Huang, Jen-tse and Schmidhuber, J{\"u}rgen},
+  journal = {arXiv preprint arXiv:2612.10880},
+  year    = {2026}
+}</pre>
+</main>
+
+<footer>
+  Code is released under the MIT License and data under CC BY 4.0. Any record derived from a human article is removed at the request of its publisher.
+</footer>
+
+</body>
+</html>
